@@ -76,29 +76,28 @@
   .btn.primary { background: var(--ink); color: var(--paper); }
   .btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--marker); }
 
-  .chart { position: relative; }
-  .chart svg { width: 100%; height: auto; display: block; touch-action: none; cursor: ns-resize; overflow: visible; }
-  .chart .readout { font-family: var(--hand); font-size: 1.6rem; margin: 4px 0 0 60px; min-height: 2.2rem; }
+  .chart { position: relative; margin: 0; }
+  .chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; cursor: ew-resize; overflow: visible; }
   .axis { stroke: var(--ink); stroke-width: 2.5; fill: none; }
-  .curve { stroke-width: 4; fill: none; stroke-linecap: round; }
-  #supply { stroke: var(--ink); }
-  #demand { stroke: var(--cobalt); }
-  .guide { stroke: var(--pencil); stroke-width: 1.5; stroke-dasharray: 6 6; }
-  .hand { font-family: var(--hand); font-size: 26px; fill: var(--ink); }
-  .hand.blue { fill: var(--cobalt); }
+  .curve { stroke: var(--cobalt); stroke-width: 4; fill: none; stroke-linecap: round; }
+  .curve.next { stroke-dasharray: 2 10; }
+  .hand { font-family: var(--hand); font-size: 26px; fill: var(--cobalt); }
   .axis-label { font-family: var(--display); font-size: 15px; font-weight: 600; fill: var(--pencil); }
-  #eq { fill: var(--marker); stroke: var(--ink); stroke-width: 3; }
-  #eqLabel { font-family: var(--display); font-weight: 800; font-size: 22px; fill: var(--ink); }
-  #hint { transition: opacity .4s ease; }
+  .milestone { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; cursor: pointer; }
+  .milestone.on { fill: var(--marker); }
+  .guide { stroke: var(--pencil); stroke-width: 1.5; stroke-dasharray: 6 6; }
+  #meLabel { font-family: var(--display); font-weight: 800; font-size: 20px; fill: var(--ink); }
+  .readout { margin: 8px 0 0 60px; min-height: 6.5rem; max-width: 44ch; }
+  .readout .r-when { font-weight: 600; color: var(--pencil); font-size: .95rem; display: block; }
+  .readout .r-title { font-weight: 800; font-size: 1.3rem; display: block; line-height: 1.2; margin: 2px 0 4px; }
+  .readout .r-text { display: block; }
+  .chart .tip { font-family: var(--hand); font-size: 1.35rem; color: var(--cobalt); margin: 0 0 0 60px; }
 
   /* Load sequence: the one orchestrated moment */
-  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s cubic-bezier(.6,.1,.3,1) forwards; }
-  #supply.draw { animation-delay: .35s; }
-  #demand.draw { animation-delay: .7s; }
-  .pop { opacity: 0; animation: pop .45s cubic-bezier(.3,1.6,.5,1) 1.5s forwards; transform-box: fill-box; transform-origin: center; }
-  .fade { opacity: 0; animation: fade .5s ease 1.6s forwards; }
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.2s cubic-bezier(.6,.1,.3,1) forwards; }
+  .curve.draw { animation-delay: .3s; animation-duration: 1.6s; }
+  .fade { opacity: 0; animation: fade .5s ease 1.8s forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
   @keyframes fade { to { opacity: 1; } }
 
   /* Sections */
@@ -140,6 +139,9 @@
   .offclock li { break-inside: avoid; margin: 0 0 20px; }
   .offclock strong { display: block; font-size: 1.15rem; }
 
+  .interests { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 14px; }
+  .interests li { font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-weight: 800; letter-spacing: -0.01em; padding: 6px 18px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper); }
+
   /* Contact */
   .contact h2 { font-size: clamp(3rem, 9vw, 6.5rem); letter-spacing: -0.04em; line-height: .95; }
   .contact .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
@@ -149,11 +151,11 @@
     .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 56px; gap: 24px; }
     .block-head, .project { grid-template-columns: 1fr; gap: 16px; }
     section.block { padding: 64px 0; }
-    .chart .readout { margin-left: 40px; }
+    .readout, .chart .tip { margin-left: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .draw, .pop, .fade { animation: none; stroke-dashoffset: 0; opacity: 1; }
+    .draw, .fade { animation: none; stroke-dashoffset: 0; opacity: 1; }
     .btn { transition: none; }
   }
 </style>
@@ -163,47 +165,36 @@
 <header class="wrap hero">
   <div>
     <h1>César<br>Olmos</h1>
-    <p class="intro">I study Management and Technology at UC3M in Madrid. I compete in economics, help build early-stage startups and collect languages.</p>
-    <p class="now">Right now: first year at university, building Liebre with Start UC3M, tutoring secondary students, and open to summer 2027 programs.</p>
+    <p class="intro">I study Management and Technology at UC3M in Madrid. I compete in economics and help build early-stage startups.</p>
+    <p class="now">Right now: first year at university, building Liebre with my team, tutoring secondary students, and open to summer 2027 programs.</p>
     <div class="actions">
       <a class="btn primary" href="#projects">See my projects</a>
       <a class="btn" href="#contact">Get in touch</a>
     </div>
   </div>
 
-  <figure class="chart" style="margin:0">
-    <svg id="market" viewBox="0 0 620 460" role="slider" tabindex="0"
-         aria-label="Supply and demand chart. Use the up and down arrow keys to shift the demand curve."
-         aria-valuemin="-35" aria-valuemax="30" aria-valuenow="0">
+  <figure class="chart">
+    <svg id="growth" viewBox="0 0 620 440" role="slider" tabindex="0"
+         aria-label="My path so far as a compounding curve. Use the left and right arrow keys to move between milestones."
+         aria-valuemin="1" aria-valuemax="8" aria-valuenow="7">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#17213F"/>
         </marker>
       </defs>
-      <path class="axis draw" pathLength="1" d="M60 30 L60 400 L590 400" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-      <text class="axis-label" x="70" y="28">Curiosity</text>
-      <text class="axis-label" x="590" y="430" text-anchor="end">Things built</text>
-
+      <path class="axis draw" pathLength="1" d="M60 30 L60 400 L600 400" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+      <text class="axis-label" x="70" y="28">What I've learned</text>
+      <text class="axis-label" x="600" y="430" text-anchor="end">Time</text>
       <line class="guide fade" id="guideH"/>
       <line class="guide fade" id="guideV"/>
-
-      <line class="curve draw" id="supply" pathLength="1"/>
-      <line class="curve draw" id="demand" pathLength="1"/>
-
-      <text class="hand fade" id="supplyLabel">ideas</text>
-      <text class="hand blue fade" id="demandLabel">problems worth solving</text>
-
-      <g id="hint" class="fade">
-        <text class="hand blue" id="hintText">drag me up or down</text>
-        <path id="hintArrow" d="" stroke="#3355FF" stroke-width="2" fill="none" stroke-linecap="round"/>
-      </g>
-
-      <g class="pop" id="eqGroup">
-        <circle id="eq" r="11"/>
-        <text id="eqLabel">me</text>
-      </g>
+      <path class="curve draw" id="curve" pathLength="1"/>
+      <path class="curve next fade" id="curveNext"/>
+      <text class="hand fade" id="note">compound interest, but for experiences</text>
+      <g id="dots" class="fade"></g>
+      <text id="meLabel" class="fade">me</text>
     </svg>
     <figcaption class="readout" id="readout" aria-live="polite"></figcaption>
+    <p class="tip fade">tap the dots or drag along the curve</p>
   </figure>
 </header>
 
@@ -218,7 +209,7 @@
         <li>
           <span class="when">August 2024 – June 2025</span>
           <h3>A year in Canada</h3>
-          <p>Full merit scholarship from the Amancio Ortega Foundation, chosen from more than 10,000 applicants, to study my first year of Bachillerato in Canada. I lived with a host family, reached C2 English and won regional gold in the 4x100 m relay.</p>
+          <p>Full merit scholarship from the Amancio Ortega Foundation, chosen from more than 10,000 applicants, to study my first year of Bachillerato in Canada. I lived with a host family, became fully bilingual in English and learned to make a new country feel like home fast.</p>
         </li>
         <li>
           <span class="when">May 2026</span>
@@ -233,7 +224,7 @@
         <li>
           <span class="when">July 2026</span>
           <h3>International Economics Olympiad, Shenzhen</h3>
-          <p>Represented Spain, solving and presenting business cases as a team against delegations from around the world.</p>
+          <p>Selected for Spain's national delegation after the Spanish Olympiad. In Shenzhen we competed against delegations from around the world in three areas: financial literacy, a team business case that we solved and presented to judges, and macroeconomic analysis.</p>
         </li>
         <li>
           <span class="when">July – September 2026</span>
@@ -248,7 +239,7 @@
         <li>
           <span class="when">November 2026</span>
           <h3>Start Camp</h3>
-          <p>Co-created Liebre at the Start UC3M hackathon. We're still building it.</p>
+          <p>Co-created Liebre with my team at Start Camp, the Start UC3M hackathon. We're still building it.</p>
         </li>
       </ol>
     </div>
@@ -279,18 +270,8 @@
           </div>
           <div>
             <p>An app for popular running races: one calendar for every race, and an official way to resell your bib when you can't run.</p>
-            <p class="role">Co-creator. We built it at Start Camp, the Start UC3M hackathon, where I defended it in front of the jury. We keep developing it.</p>
+            <p class="role">Co-creator. My team and I started it at the Start Camp hackathon and we keep developing it.</p>
             <!-- <p><a href="https://...">Try Liebre</a></p> -->
-          </div>
-        </li>
-        <li class="project">
-          <div>
-            <h3>Graduation day</h3>
-            <p class="when">May 2026</p>
-          </div>
-          <div>
-            <p>The Bachillerato graduation at IES Blas de Otero, for more than 100 people.</p>
-            <p class="role">I coordinated the event and directed the official video.</p>
           </div>
         </li>
       </ul>
@@ -301,14 +282,14 @@
     <div class="wrap block-head">
       <div>
         <h2 id="langs-title">Languages</h2>
-        <p class="margin-note">the list keeps growing</p>
+        <p class="margin-note">working on the last two</p>
       </div>
       <dl class="langs">
         <div class="lang"><dt lang="es">Hola</dt><dd><strong>Spanish</strong>, native</dd></div>
         <div class="lang"><dt lang="en">Hello</dt><dd><strong>English</strong>, bilingual (C2)</dd></div>
         <div class="lang"><dt lang="fr">Bonjour</dt><dd><strong>French</strong>, A2</dd></div>
         <div class="lang"><dt lang="zh">你好</dt><dd><strong>Mandarin</strong>, A1 and learning</dd></div>
-        <div class="lang"><dt lang="ja">こんにちは</dt><dd><strong>Japanese</strong>, hiragana and katakana</dd></div>
+        <div class="lang"><dt lang="ja">こんにちは</dt><dd><strong>Japanese</strong>, basic concepts</dd></div>
       </dl>
     </div>
   </section>
@@ -319,10 +300,24 @@
         <h2 id="off-title">Off the clock</h2>
       </div>
       <ul class="offclock">
-        <li><strong>Futsal and athletics</strong>Federated since 2020. I play in the first division of the Madrid futsal federation.</li>
-        <li><strong>Debate and MUN</strong>Global Classroom, the UN model, and an academic debate competition.</li>
-        <li><strong>Tutoring</strong>I teach secondary school students, adapting each explanation to the student.</li>
+        <li><strong>Debate and MUN</strong>At Global Classroom, Madrid's UN model for students, I represented a country and negotiated resolutions with other delegations. In academic debate you prepare both sides of a question and only find out which one you'll defend right before the round, so you learn to understand the other side as well as your own.</li>
+        <li><strong>Tutoring</strong>Since September 2026 I give private lessons to secondary school students in maths, English, science and economics. It's my first regular job, and the best test I know of whether I really understand something: if I can't explain it simply, I don't.</li>
         <li><strong>Volunteering</strong>Staff at HackSpain 2026 and at the SeedRocket Entrepreneurs Campus, and 30+ hours of community service in Canada.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="interests-title">
+    <div class="wrap block-head">
+      <div>
+        <h2 id="interests-title">Interests</h2>
+      </div>
+      <ul class="interests">
+        <li>Economics</li>
+        <li>Philosophy</li>
+        <li>Travelling</li>
+        <li>Sports</li>
+        <li>AI in business</li>
       </ul>
     </div>
   </section>
@@ -332,8 +327,7 @@
       <h2 id="contact-title">Let's talk.</h2>
       <div class="links">
         <a class="btn primary" href="mailto:cesarolmosbenitez@gmail.com">Email me</a>
-        <!-- Comprueba que esta es la dirección exacta de tu perfil -->
-        <a class="btn" href="https://www.linkedin.com/in/cesar-olmos">LinkedIn</a>
+        <a class="btn" href="https://www.linkedin.com/in/cesar-olmos-/">LinkedIn</a>
       </div>
     </div>
   </section>
@@ -343,99 +337,94 @@
 
 <script>
 (function () {
-  const svg = document.getElementById('market');
-  const X0 = 60, Y0 = 400, W = 510, H = 350;
-  const px = x => X0 + x * W;
-  const py = y => Y0 - y * H;
+  const milestones = [
+    { when: 'August 2024 – June 2025', title: 'A year in Canada', text: 'Amancio Ortega Foundation scholarship, chosen from 10,000+ applicants.' },
+    { when: 'May 2026', title: 'Spanish Economics Olympiad', text: 'First in Madrid, fifth in Spain.' },
+    { when: 'June 2026', title: 'Bachillerato with honours', text: 'Matrícula de Honor, 10/10 average, 13.63/14 on the entrance exam.' },
+    { when: 'July 2026', title: 'IEO in Shenzhen', text: 'Competed for Spain against delegations from around the world.' },
+    { when: 'July – September 2026', title: 'Terra', text: 'Founding team of an AI anti-phishing startup, on strategy and product.' },
+    { when: 'September 2026', title: 'UC3M', text: 'Management and Technology, with the Community of Madrid Excellence Scholarship.' },
+    { when: 'November 2026', title: 'Liebre', text: 'Co-created a running-races app with my team. Still building it.' },
+    { when: 'Summer 2027', title: 'Next?', text: 'Looking for the next place to learn fast.' }
+  ];
+  const svg = document.getElementById('growth');
   const $ = id => document.getElementById(id);
-  const MIN = -0.35, MAX = 0.3;
-  let d = 0, touched = false;
+  const NS = 'http://www.w3.org/2000/svg';
+  const X0 = 60, Y0 = 400, W = 520, H = 350;
+  const N = milestones.length - 1;
+  const A = 0.42;
+  const xAt = i => 0.05 + i * (0.9 / N);
+  const yAt = i => 0.05 + 0.85 * (Math.exp(A * i) - 1) / (Math.exp(A * N) - 1);
+  const px = x => X0 + x * W, py = y => Y0 - y * H;
 
-  function setLine(el, x1, y1, x2, y2) {
-    el.setAttribute('x1', px(x1)); el.setAttribute('y1', py(y1));
-    el.setAttribute('x2', px(x2)); el.setAttribute('y2', py(y2));
+  function pathBetween(i0, i1) {
+    let d = '';
+    for (let k = 0; k <= 40; k++) {
+      const i = i0 + (i1 - i0) * k / 40;
+      d += (k ? ' L' : 'M') + px(xAt(i)).toFixed(1) + ' ' + py(yAt(i)).toFixed(1);
+    }
+    return d;
   }
+  $('curve').setAttribute('d', pathBetween(0, N - 1));
+  $('curveNext').setAttribute('d', pathBetween(N - 1, N));
+  $('note').setAttribute('x', px(0.06));
+  $('note').setAttribute('y', py(0.72));
 
-  function render() {
-    // Supply: y = 0.1 + 0.8x
-    setLine($('supply'), 0, 0.1, 1, 0.9);
-    // Demand: y = 0.9 + d - 0.8x, clipped to the plot
-    let x0 = 0, y0 = 0.9 + d, x1 = 1, y1 = 0.1 + d;
-    if (y0 > 1) { x0 = (y0 - 1) / 0.8; y0 = 1; }
-    if (y1 < 0) { x1 = (0.9 + d) / 0.8; y1 = 0; }
-    setLine($('demand'), x0, y0, x1, y1);
+  const dots = milestones.map((m, i) => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('class', 'milestone');
+    c.setAttribute('cx', px(xAt(i))); c.setAttribute('cy', py(yAt(i))); c.setAttribute('r', 8);
+    c.addEventListener('click', () => select(i, true));
+    $('dots').appendChild(c);
+    return c;
+  });
 
-    const ex = (0.8 + d) / 1.6, ey = 0.1 + 0.8 * ex;
-    const cx = px(ex), cy = py(ey);
-    $('eq').setAttribute('cx', cx); $('eq').setAttribute('cy', cy);
-    $('eqLabel').setAttribute('x', cx - 18); $('eqLabel').setAttribute('y', cy - 22);
-    $('eqLabel').setAttribute('text-anchor', 'end');
-    setLine($('guideH'), 0, ey, ex, ey);
-    setLine($('guideV'), ex, 0, ex, ey);
-
-    $('supplyLabel').setAttribute('x', px(0.93)); $('supplyLabel').setAttribute('y', py(0.9) - 4);
-    const lx = Math.min(x1, 0.97);
-    $('demandLabel').setAttribute('x', px(lx) - 10);
-    $('demandLabel').setAttribute('y', py(0.9 + d - 0.8 * lx) + 34);
-    $('demandLabel').setAttribute('text-anchor', 'end');
-
-    const hx = px(0.2), hy = py(0.9 + d - 0.8 * 0.2);
-    $('hintText').setAttribute('x', hx + 38); $('hintText').setAttribute('y', hy - 38);
-    $('hintArrow').setAttribute('d', `M${hx + 34} ${hy - 44} q-24 4 -26 30 m-6 -8 l6 9 l7 -8`);
-
-    const curiosity = Math.round(ey * 100), built = Math.round(ex * 12);
-    let mood = 'balanced';
-    if (d > 0.12) mood = 'busy week';
-    else if (d < -0.15) mood = 'time to find a new problem';
-    $('readout').textContent = `curiosity ${curiosity}, things built ${built}: ${mood}`;
-    svg.setAttribute('aria-valuenow', Math.round(d * 100));
-  }
-
-  function hideHint() {
-    if (!touched) { touched = true; $('hint').style.opacity = 0; }
+  let current = -1, touched = false;
+  function select(i, byUser) {
+    if (byUser) touched = true;
+    i = Math.max(0, Math.min(N, i));
+    if (i === current) return;
+    current = i;
+    dots.forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('r', k === i ? 12 : 8); });
+    const x = px(xAt(i)), y = py(yAt(i));
+    $('guideH').setAttribute('x1', X0); $('guideH').setAttribute('y1', y); $('guideH').setAttribute('x2', x); $('guideH').setAttribute('y2', y);
+    $('guideV').setAttribute('x1', x); $('guideV').setAttribute('y1', Y0); $('guideV').setAttribute('x2', x); $('guideV').setAttribute('y2', y);
+    $('meLabel').setAttribute('x', x - 18); $('meLabel').setAttribute('y', y - 18); $('meLabel').setAttribute('text-anchor', 'end');
+    const m = milestones[i];
+    const r = $('readout');
+    r.innerHTML = '<span class="r-when"></span><span class="r-title"></span><span class="r-text"></span>';
+    r.children[0].textContent = m.when;
+    r.children[1].textContent = m.title;
+    r.children[2].textContent = m.text;
+    svg.setAttribute('aria-valuenow', i + 1);
+    svg.setAttribute('aria-valuetext', m.title);
   }
 
   function fromPointer(e) {
-    const pt = svg.createSVGPoint();
-    pt.x = e.clientX; pt.y = e.clientY;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-    const x = Math.min(Math.max((p.x - X0) / W, 0), 1);
-    const y = (Y0 - p.y) / H;
-    d = Math.min(Math.max(y - (0.9 - 0.8 * x), MIN), MAX);
-    render();
+    const x = (p.x - X0) / W;
+    select(Math.round((x - 0.05) / (0.9 / N)), true);
   }
-
   let dragging = false;
-  svg.addEventListener('pointerdown', e => {
-    dragging = true; svg.setPointerCapture(e.pointerId); hideHint(); fromPointer(e);
-  });
+  svg.addEventListener('pointerdown', e => { dragging = true; svg.setPointerCapture(e.pointerId); fromPointer(e); });
   svg.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
   ['pointerup', 'pointercancel'].forEach(t => svg.addEventListener(t, () => { dragging = false; }));
   svg.addEventListener('keydown', e => {
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      e.preventDefault(); hideHint();
-      d = Math.min(Math.max(d + (e.key === 'ArrowUp' ? 0.05 : -0.05), MIN), MAX);
-      render();
-    }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); select(current + 1, true); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); select(current - 1, true); }
   });
 
-  render();
-
-  // After the chart draws itself, nudge the demand curve once so visitors see it moves.
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce) {
-    setTimeout(() => {
-      if (touched) return;
-      const start = performance.now(), dur = 1400;
-      (function step(t) {
-        if (touched) return;
-        const k = Math.min((t - start) / dur, 1);
-        d = 0.14 * Math.sin(k * Math.PI);
-        render();
-        if (k < 1) requestAnimationFrame(step);
-      })(start);
-    }, 2300);
-  }
+  if (reduce) { select(N - 1); return; }
+  // After the curve draws, the marker climbs it once, milestone by milestone, and stops at today.
+  select(0);
+  let step = 0;
+  setTimeout(function climb() {
+    if (touched) return;
+    step++;
+    if (step <= N - 1) { select(step); setTimeout(climb, 380); }
+  }, 2000);
 })();
 </script>
 </body>
